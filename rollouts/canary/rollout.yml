@@ -1,6 +1,6 @@
-# Rollout con estrategia Canary: sustituye al Deployment.
-# Sin trafficRouting, Argo Rollouts aproxima el peso por número de pods:
-# con 5 réplicas cada incremento de 20 % equivale exactamente a 1 pod.
+﻿# Rollout con estrategia Canary: sustituye al Deployment.
+# Sin trafficRouting, Argo Rollouts aproxima el peso por nÃºmero de pods:
+# con 5 rÃ©plicas cada incremento de 20 % equivale exactamente a 1 pod.
 apiVersion: argoproj.io/v1alpha1
 kind: Rollout
 metadata:
@@ -20,7 +20,7 @@ spec:
     spec:
       containers:
         - name: rollouts-demo
-          image: argoproj/rollouts-demo:blue
+          image: argoproj/rollouts-demo:yellow
           ports:
             - name: http
               containerPort: 8080
@@ -40,15 +40,15 @@ spec:
   strategy:
     canary:
       steps:
-        # 20 %: pausa indefinida. El rollout se detiene hasta la promoción manual
+        # 20 %: pausa indefinida. El rollout se detiene hasta la promociÃ³n manual
         # (kubectl argo rollouts promote rollouts-canary).
         - setWeight: 20
         - pause: {}
-        # 40 %, 60 % y 80 %: pausas con duración fija para validar cada etapa.
+        # 40 %, 60 % y 80 %: pausas con duraciÃ³n fija para validar cada etapa.
         - setWeight: 40
         - pause: {duration: 2m}
         - setWeight: 60
         - pause: {duration: 2m}
         - setWeight: 80
         - pause: {duration: 2m}
-        # Al terminar los pasos, la nueva versión pasa al 100 % y se marca estable.
+        # Al terminar los pasos, la nueva versiÃ³n pasa al 100 % y se marca estable.
