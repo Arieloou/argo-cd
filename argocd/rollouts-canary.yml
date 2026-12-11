@@ -1,0 +1,22 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: rollouts-canary
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/Arieloou/argo-cd.git
+    targetRevision: main
+    path: rollouts/canary
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: taller-rollouts
+  # Cada commit que cambia la imagen inicia un nuevo despliegue progresivo.
+  # Promote y abort solo modifican el estado del Rollout, por lo que selfHeal no los deshace.
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true

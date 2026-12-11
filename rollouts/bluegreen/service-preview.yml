@@ -1,0 +1,17 @@
+# Service de preview: apunta siempre a la versión más nueva, para validarla
+# manualmente antes de promoverla al Service activo.
+apiVersion: v1
+kind: Service
+metadata:
+  name: rollouts-bluegreen-preview
+  labels:
+    app: rollouts-bluegreen
+spec:
+  type: NodePort
+  selector:
+    app: rollouts-bluegreen
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+      nodePort: 30083

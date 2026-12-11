@@ -1,0 +1,50 @@
+# Rollout con estrategia Blue-Green: sustituye al Deployment.
+# La versión nueva (green) se levanta completa detrás del Service de preview;
+# el Service activo sigue apuntando a la versión estable (blue) hasta la promoción manual.
+apiVersion: argoproj.io/v1alpha1
+kind: Rollout
+metadata:
+  name: rollouts-bluegreen
+  labels:
+    app: rollouts-bluegreen
+spec:
+  replicas: 2
+  revisionHistoryLimit: 3
+  selector:
+    matchLabels:
+      app: rollouts-bluegreen
+  template:
+    metadata:
+      labels:
+        app: rollouts-bluegreen
+    spec:
+      containers:
+        - name: rollouts-demo
+          image: argoproj/rollouts-demo:blue
+          ports:
+            - name: http
+              containerPort: 8080
+          resources:
+            requests:
+              cpu: 50m
+              memory: 32Mi
+            limits:
+              cpu: 200m
+              memory: 64Mi
+          readinessProbe:
+            httpGet:
+              path: /
+              port: http
+            initialDelaySeconds: 3
+            periodSeconds: 5
+  strategy:
+    blueGreen:
+      # Service que recibe el tráfico de los usuarios (versión estable).
+      activeService: rollouts-bluegreen-active
+      # Service para probar la versión nueva antes de promoverla.
+      previewService: rollouts-bluegreen-preview
+      # Promoción manual: el rollout se pausa antes de cambiar el Service activo
+      # (kubectl argo rollouts promote rollouts-bluegreen).
+      autoPromotionEnabled: false
+      # Tras la promoción, la versión anterior se mantiene 30 s antes de escalarla a 0.
+      scaleDownDelaySeconds: 30

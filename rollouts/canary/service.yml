@@ -1,0 +1,17 @@
+# Service único del canary: selecciona por label a los pods estables y canary,
+# por lo que el tráfico se reparte en proporción al número de pods de cada versión.
+apiVersion: v1
+kind: Service
+metadata:
+  name: rollouts-canary
+  labels:
+    app: rollouts-canary
+spec:
+  type: NodePort
+  selector:
+    app: rollouts-canary
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+      nodePort: 30081
